@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Toko Makanan — Demo</title>
+  <style>
+    :root{
+      --orange-1: #fff7f2;
+      --orange-2: #ffe3d0;
+      --accent-start: #ff8a00; /* orange */
+      --accent-end: #ff3b30;   /* red */
+      --card: #ffffff;
+      --muted:#6b6b6b;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background: linear-gradient(180deg, var(--orange-1), var(--orange-2));
+      color:#111;
+      padding:16px;
+    }
+
+    .app{
+      max-width:640px;
+      margin:0 auto;
+      background:linear-gradient(90deg,var(--card), #fff);
+      border-radius:14px;
+      box-shadow:0 6px 24px rgba(0,0,0,0.08);
+      overflow:hidden;
+    }
+
+    header{
+      padding:18px 16px;
+      background:linear-gradient(90deg,var(--accent-start),var(--accent-end));
+      color:white;
+      display:flex;
+      gap:12px;
+      align-items:center;
+    }
+    header h1{font-size:18px;margin:0}
+    header p{margin:0;font-size:12px;opacity:0.95}
+
+    .content{padding:14px}
+
+    .products{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .product{background:#fff;border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:8px;align-items:center}
+    .product img{width:100%;height:110px;object-fit:cover;border-radius:8px}
+    .product .title{font-weight:600;font-size:14px;text-align:center}
+    .product .price{font-weight:700;color:var(--accent-end)}
+    .product .controls{display:flex;gap:8px;align-items:center}
+    .btn{background:linear-gradient(90deg,var(--accent-start),var(--accent-end));border:none;color:white;padding:8px 10px;border-radius:10px;font-weight:600;cursor:pointer}
+    .btn.small{padding:6px 8px;font-size:13px}
+
+    .cart{margin-top:14px;background:#fff;padding:10px;border-radius:10px}
+    .cart h3{margin:0 0 8px 0}
+    .cart-list{display:flex;flex-direction:column;gap:8px}
+    .cart-item{display:flex;gap:8px;align-items:center}
+    .cart-item img{width:56px;height:48px;object-fit:cover;border-radius:8px}
+    .cart-item .meta{flex:1}
+    .cart-item .meta .name{font-weight:600}
+    .cart-item .qty{display:flex;gap:6px;align-items:center}
+
+    form.order-form{margin-top:12px;background:#fff;padding:12px;border-radius:10px;display:flex;flex-direction:column;gap:8px}
+    label{font-size:13px;color:var(--muted)}
+    input[type="text"], input[type="tel"], textarea, select{width:100%;padding:8px;border-radius:8px;border:1px solid #eee;font-size:14px}
+    .row{display:flex;gap:8px}
+    .row .col{flex:1}
+
+    .summary{margin-top:10px;padding:12px;background:linear-gradient(90deg,rgba(255,138,0,0.08),rgba(255,59,48,0.04));border-radius:10px}
+    .summary .line{display:flex;justify-content:space-between;margin-bottom:6px}
+    .total{font-weight:800;font-size:18px;color:var(--accent-end)}
+
+    .small-muted{font-size:12px;color:var(--muted)}
+
+    footer{padding:12px;display:flex;gap:8px;align-items:center}
+
+    /* responsive */
+    @media (max-width:600px){
+      .products{grid-template-columns:1fr 1fr}
+      .product img{height:100px}
+    }
+    @media (max-width:420px){
+      .products{grid-template-columns:1fr}
+      header{padding:12px}
+      .app{border-radius:10px}
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div style="width:44px;height:44px;border-radius:10px;background:rgba(255,255,255,0.12);display:flex;align-items:center;justify-content:center;font-weight:700">MG</div>
+      <div>
+        <h1>Warung Makanan — Demo</h1>
+        <p class="small-muted">Pilih menu, isi data, lalu kirim lewat WhatsApp</p>
+      </div>
+    </header>
+
+    <div class="content">
+      <section class="products" id="productList">
+        <!-- products injected by JS -->
+      </section>
+
+      <div class="cart" id="cartWrap">
+        <h3>Keranjang</h3>
+        <div class="cart-list" id="cartList">
+          <div class="small-muted">Belum ada item di keranjang.</div>
+        </div>
+      </div>
+
+      <form class="order-form" id="orderForm" onsubmit="return false">
+        <label>Nama Konsumen</label>
+        <input type="text" id="custName" placeholder="Nama lengkap" required>
+
+        <label>No. WhatsApp (aktif)</label>
+        <input type="tel" id="custWA" placeholder="08xxxxxxxx" required>
+
+        <label>Alamat (detail)</label>
+        <textarea id="custAddress" rows="2" placeholder="Jalan, RT/RW, Kecamatan" required></textarea>
+
+        <div class="row">
+          <div class="col">
+            <label>Kupon</label>
+            <input type="text" id="coupon" placeholder="Kode kupon (opsional)">
+          </div>
+          <div style="width:140px">
+            <label>Ongkir</label>
+            <select id="shipping">
+              <option value="8000">Ojek - Rp8.000</option>
+              <option value="15000">Kendaraan - Rp15.000</option>
+              <option value="25000">JNE - Rp25.000</option>
+              <option value="0">Ambil sendiri (Free)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="summary" id="summary">
+          <div class="line"><div>Subtotal</div><div id="subtotal">Rp0</div></div>
+          <div class="line"><div>Diskon</div><div id="discount">Rp0</div></div>
+          <div class="line"><div>Ongkir</div><div id="ongkir">Rp0</div></div>
+          <div class="line total"><div>Total</div><div id="total">Rp0</div></div>
+        </div>
+
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <button class="btn" type="button" id="applyCoupon">Terapkan Kupon</button>
+          <button class="btn" type="button" id="clearCart" style="background:#bbb;color:#111">Kosongkan</button>
+        </div>
+      </form>
+
+    </div>
+
+    <footer>
+      <div style="flex:1">
+        <div class="small-muted">Periksa kembali pesanan & data sebelum kirim.</div>
+      </div>
+      <div>
+        <button class="btn" id="checkoutBtn">Pesan Sekarang</button>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    /* ====== CONFIG ======
+       Ganti NOMOR_MERCHANT dengan nomor WhatsApp penerima (format international tanpa +, contoh: 6281234567890)
+    */
+    const NOMOR_MERCHANT = '6287892005810'; // <-- ganti dengan nomor Anda
+
+    const products = [
+      {id:1,name:'Indomie Rebus Spesial',price:12000, img:'asep.jpg'},
+      {id:2,name:'Nasi Goreng Geroan',price:18000, img:'agus.jpg'},
+      {id:3,name:'Mie Pedas Level 5',price:15000, img:'https://via.placeholder.com/400x300?text=Mie+Pedas'},
+      {id:4,name:'Es Teh Manis',price:5000, img:'https://via.placeholder.com/400x300?text=Es+Teh'}
+    ];
+
+    let cart = [];
+    let currentDiscount = 0;
+
+    const toRp = (n) => 'Rp' + n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+
+    function renderProducts(){
+      const wrap = document.getElementById('productList');
+      wrap.innerHTML = '';
+      products.forEach(p=>{
+        const el = document.createElement('div'); el.className='product';
+        el.innerHTML = `
+          <img src="${p.img}" alt="${p.name}">
+          <div class="title">${p.name}</div>
+          <div class="price">${toRp(p.price)}</div>
+          <div class="controls">
+            <div style="display:flex;align-items:center;gap:6px">
+              <button class="btn small" onclick="changeQty(${p.id}, -1)">-</button>
+              <div id="qty-${p.id}">0</div>
+              <button class="btn small" onclick="changeQty(${p.id}, 1)">+</button>
+            </div>
+            <button class="btn" onclick="addToCart(${p.id})">Add</button>
+          </div>
+        `;
+        wrap.appendChild(el);
+      })
+    }
+
+    function changeQty(id, delta){
+      const qEl = document.getElementById('qty-'+id);
+      let q = parseInt(qEl.textContent)||0; q = Math.max(0, q+delta);
+      qEl.textContent = q;
+    }
+
+    function addToCart(id){
+      const q = parseInt(document.getElementById('qty-'+id).textContent) || 1;
+      if(q<=0) { alert('Pilih kuantitas minimal 1 (tekan +).'); return; }
+      const prod = products.find(p=>p.id===id);
+      const existing = cart.find(i=>i.id===id);
+      if(existing){ existing.qty += q; } else { cart.push({id:prod.id,name:prod.name,price:prod.price,qty:q,img:prod.img}); }
+      // reset qty display
+      document.getElementById('qty-'+id).textContent = 0;
+      renderCart();
+    }
+
+    function renderCart(){
+      const wrap = document.getElementById('cartList');
+      wrap.innerHTML = '';
+      if(cart.length===0){ wrap.innerHTML = '<div class="small-muted">Belum ada item di keranjang.</div>'; updateSummary(); return; }
+      cart.forEach(item=>{
+        const el = document.createElement('div'); el.className='cart-item';
+        el.innerHTML = `
+          <img src="${item.img}" alt="${item.name}">
+          <div class="meta">
+            <div class="name">${item.name}</div>
+            <div class="small-muted">${toRp(item.price)} x ${item.qty} = ${toRp(item.price*item.qty)}</div>
+          </div>
+          <div class="qty">
+            <button class="btn small" onclick="decItem(${item.id})">-</button>
+            <div style="min-width:28px;text-align:center">${item.qty}</div>
+            <button class="btn small" onclick="incItem(${item.id})">+</button>
+            <button class="btn small" style="background:#f2f2f2;color:#111;margin-left:6px" onclick="removeItem(${item.id})">x</button>
+          </div>
+        `;
+        wrap.appendChild(el);
+      })
+      updateSummary();
+    }
+
+    function decItem(id){
+      const it = cart.find(i=>i.id===id); if(!it) return; it.qty = Math.max(0,it.qty-1); if(it.qty===0) cart = cart.filter(i=>i.id!==id); renderCart();
+    }
+    function incItem(id){ const it = cart.find(i=>i.id===id); if(!it) return; it.qty++; renderCart(); }
+    function removeItem(id){ cart = cart.filter(i=>i.id!==id); renderCart(); }
+
+    function calcSubtotal(){ return cart.reduce((s,i)=>s + i.price*i.qty, 0); }
+
+    function updateSummary(){
+      const subtotal = calcSubtotal();
+      const shipping = parseInt(document.getElementById('shipping').value)||0;
+      const discount = currentDiscount;
+      const total = Math.max(0, subtotal - discount + shipping);
+      document.getElementById('subtotal').textContent = toRp(subtotal);
+      document.getElementById('discount').textContent = toRp(discount);
+      document.getElementById('ongkir').textContent = toRp(shipping);
+      document.getElementById('total').textContent = toRp(total);
+    }
+
+    document.getElementById('shipping').addEventListener('change', updateSummary);
+
+    document.getElementById('applyCoupon').addEventListener('click', ()=>{
+      const code = document.getElementById('coupon').value.trim().toUpperCase();
+      if(!code){ alert('Masukkan kode kupon.'); return; }
+      // contoh aturan kupon sederhana
+      if(code === 'DISKON10'){
+        currentDiscount = Math.floor(calcSubtotal() * 0.10);
+        alert('Kupon berhasil: 10% off');
+      } else if(code === 'ONGKIRFREE'){
+        const ship = parseInt(document.getElementById('shipping').value) || 0; currentDiscount = ship; alert('Kupon berhasil: Ongkir gratis');
+      } else if(code === 'POT5000'){
+        currentDiscount = 5000; alert('Kupon berhasil: Rp5.000');
+      } else { currentDiscount = 0; alert('Kode kupon tidak valid. Coba: DISKON10 / ONGKIRFREE / POT5000'); }
+      updateSummary();
+    });
+
+    document.getElementById('clearCart').addEventListener('click', ()=>{ if(confirm('Kosongkan keranjang?')){ cart=[]; currentDiscount=0; document.getElementById('coupon').value=''; renderCart(); } });
+
+    document.getElementById('checkoutBtn').addEventListener('click', ()=>{
+      if(cart.length===0){ alert('Keranjang kosong. Tambahkan menu terlebih dahulu.'); return; }
+      const name = document.getElementById('custName').value.trim();
+      const wa = document.getElementById('custWA').value.trim();
+      const addr = document.getElementById('custAddress').value.trim();
+      if(!name || !wa || !addr){ alert('Isi Nama, No. WhatsApp, dan Alamat terlebih dahulu.'); return; }
+
+      const ship = parseInt(document.getElementById('shipping').value)||0;
+      const subtotal = calcSubtotal();
+      const discount = currentDiscount;
+      const total = Math.max(0, subtotal - discount + ship);
+
+      let msg = 'Halo, saya ingin memesan dari Warung.\n';
+      msg += 'Nama: ' + name + '\n';
+      msg += 'No WA: ' + wa + '\n';
+      msg += 'Alamat: ' + addr + '\n\n';
+      msg += 'Pesanan: \n';
+      cart.forEach(it=>{ msg += '- ' + it.name + ' x' + it.qty + ' = ' + toRp(it.price*it.qty) + '\n'; });
+      msg += '\nSubtotal: ' + toRp(subtotal) + '\n';
+      msg += 'Diskon: ' + toRp(discount) + '\n';
+      msg += 'Ongkir: ' + toRp(ship) + '\n';
+      msg += 'Total: ' + toRp(total) + '\n\n';
+      const note = encodeURIComponent(msg);
+
+      // open WhatsApp to merchant
+      const merchant = NOMOR_MERCHANT.replace(/[^0-9]/g,'');
+      if(!merchant){ alert('Belum ada nomor merchant. Silakan edit kode dan isi NOMOR_MERCHANT.'); return; }	  const url = 'https://wa.me/' + merchant + '?text=' + note;
+      window.open(url,'_blank');
+    });
+
+    // init
+    renderProducts(); renderCart();
+  </script>
+</body>
+</html>
